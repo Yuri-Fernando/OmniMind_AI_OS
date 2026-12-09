@@ -661,5 +661,4 @@ Sistemas Embarcados · Projeto de Hardware · Pesquisa e Desenvolvimento
 
 ## Licença
 
-Sem licença definida no repositório; todos os direitos reservados ao autor. O conteúdo é apresentado para
-fins de pesquisa, estudo e portfólio (ver [Contexto / Observações](#contexto--observações)).
+MIT — ver [LICENSE](LICENSE).
