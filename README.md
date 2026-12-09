@@ -654,11 +654,12 @@ entre os repositórios — cada um documenta seu próprio escopo, resultados e l
 
 **Yuri Fernando Dubbern**
 
-AI/ML Engineer · Generative AI · Agentic AI · Data Engineering · Intelligent Automation
+Engenharia Elétrica · Ciência da Computação · Inteligência Artificial ·
+Sistemas Embarcados · Projeto de Hardware · Pesquisa e Desenvolvimento
 
 [LinkedIn](https://www.linkedin.com/in/yuridubbern) · [GitHub](https://github.com/Yuri-Fernando) · [Lattes](http://lattes.cnpq.br/7151392692642166) · [Linktree](https://linktr.ee/yuri.f.dubbern)
 
 ## Licença
 
-Este repositório não contém um arquivo `LICENSE` nesta revisão. Todo o conteúdo é apresentado para
+Sem licença definida no repositório; todos os direitos reservados ao autor. O conteúdo é apresentado para
 fins de pesquisa, estudo e portfólio (ver [Contexto / Observações](#contexto--observações)).
