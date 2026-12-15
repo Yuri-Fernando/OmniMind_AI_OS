@@ -111,30 +111,14 @@ Goal → Plan → Execute → Learn → Improve → Final Answer
 ## 🏗️ Arquitetura
 
 ```mermaid
-flowchart TB
-    U(["Usuário"]) --> IL
-    subgraph IL["Interaction Layer"]
-        direction LR
-        API["API"] ~~~ NB["Notebook"] ~~~ VO["Voice"] ~~~ CLI["CLI"]
-    end
-    subgraph GM["Goal Management"]
-        GMg["Goal Manager"] --> AP["Autonomous Planner"] --> TD["Task Decomposer"]
-    end
-    subgraph MA["Multi-Agent Coordination"]
-        AR["Agent Router"] --- REG["Agent Registry"] --- CP["Communication Protocol"]
-    end
-    subgraph EX["Agent Execution"]
-        direction LR
-        RAG["RAG Agent"] ~~~ TOOL["Tool Agent"] ~~~ EXE["Executor Agent"]
-    end
-    subgraph MEM["Memory System"]
-        direction LR
-        ST["Short-Term"] ~~~ VM["Vector"] ~~~ LT["Long-Term"]
-    end
-    IL --> GM --> MA --> EX
-    EX --> RR["Reasoning / Reflection"] --> SI["Self-Improvement Engine"] --> MEM
-    MEM --> WM["World Model"] --> EV["Evaluation<br/>RAGAS · DeepEval (golden-set real)"]
-    EV --> OB["Observability<br/>Langfuse ou JSONL local"]
+flowchart LR
+    U(["Usuário<br/>API · CLI · voz"]) --> GM["Goals<br/>planner · decomposer"]
+    GM --> MA["Coordenação<br/>router · registry"]
+    MA --> EX["Agentes<br/>RAG · tools · executor"]
+    EX --> RR["Reflexão<br/>auto-melhoria"]
+    RR --> MEM["Memória<br/>curta · vetorial · longa"]
+    MEM --> EV["Avaliação<br/>RAGAS · DeepEval"]
+    EV --> OB["Observabilidade<br/>Langfuse · JSONL"]
 ```
 
 > Memória V2: MongoDB · pgvector · Neo4j, atrás da mesma interface da V1.
