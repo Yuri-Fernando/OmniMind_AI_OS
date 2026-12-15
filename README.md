@@ -211,24 +211,63 @@ User Request → Goal Manager → Autonomous Planner → Task Decomposer → Mul
 
 ### Software Factory SDD (`python -m software_factory`)
 
-```text
-brief + golden tests + repo@SHA
-  → G0 input (hashes, SHA-base) → ASSESSOR (+ scanner de injection) → G1 decisões humanas
-  → SPECIFIER (R-###, Given/When/Then) → G2 origem + MUST→golden test + aprovação por hash
-  → ARCHITECT → PLANNER (DAG) → G3 ciclo/ids/owned_paths/colisão + aprovação por hash
-  → IMPLEMENTER por tarefa em worktree agent/{run}/{T} → G4 allowlist, segredo, sintaxe, comando destrutivo
-  → RUNNER externo (pytest + JUnit) → G5 todos os testes da spec PASS
-  → REVIEWER independente + traceability.csv → G6 → PR_READY (PR simulado, sem merge) → G7 humano
+```mermaid
+flowchart TB
+    n0["brief + golden tests<br/>repo@SHA"]
+    n1["ASSESSOR<br/>+ scanner de injection"]
+    n2["SPECIFIER<br/>R-### · Given/When/Then"]
+    n3["ARCHITECT"]
+    n4["PLANNER (DAG)"]
+    n5["IMPLEMENTER<br/>worktree por tarefa"]
+    n6["RUNNER externo<br/>pytest + JUnit"]
+    n7["REVIEWER independente<br/>+ traceability.csv"]
+    n8["PR_READY<br/>PR simulado, sem merge"]
+    n9["G7 humano"]
+    n0 -->|"G0 input"| n1
+    n1 -->|"G1 decisões humanas"| n2
+    n2 -->|"G2"| n3
+    n3 --> n4
+    n4 -->|"G3"| n5
+    n5 -->|"G4"| n6
+    n6 -->|"G5"| n7
+    n7 -->|"G6"| n8
+    n8 --> n9
 ```
+
+| Gate | Detalhe |
+|---|---|
+| G0 | Input: hashes, SHA-base |
+| G1 | Decisões humanas |
+| G2 | Origem + MUST→golden test + aprovação por hash |
+| G3 | Ciclo/ids/owned_paths/colisão + aprovação por hash |
+| G4 | IMPLEMENTER por tarefa em worktree `agent/{run}/{T}`: allowlist, segredo, sintaxe, comando destrutivo |
+| G5 | RUNNER externo (pytest + JUnit): todos os testes da spec PASS |
+| G6 | REVIEWER independente + `traceability.csv` |
+| G7 | PR_READY (PR simulado, sem merge) → aprovação humana |
 
 Detalhes, artefatos por estágio e limites em [software_factory/README.md](software_factory/README.md).
 
 ### GraphRAG
 
-```text
-Documento → ingest() → indexado em Chroma (vetorial) + Knowledge Graph (entidades/relações)
-Pergunta → retrieve() → busca vetorial (similaridade semântica) + travessia de grafo (relações)
-         → contexto combinado → LLM
+```mermaid
+flowchart LR
+    doc["Documento"]
+    chroma["Chroma<br/>vetorial"]
+    kg["Knowledge Graph<br/>entidades/relações"]
+    q["Pergunta"]
+    vs["Busca vetorial<br/>similaridade semântica"]
+    gt["Travessia de grafo<br/>relações"]
+    ctx["Contexto combinado"]
+    llm["LLM"]
+    doc -->|"ingest()"| chroma
+    doc -->|"ingest()"| kg
+    q -->|"retrieve()"| vs
+    q -->|"retrieve()"| gt
+    chroma -.-> vs
+    kg -.-> gt
+    vs --> ctx
+    gt --> ctx
+    ctx --> llm
 ```
 
 ## 🧠 Verificação / Modelagem
@@ -381,15 +420,23 @@ execução real é textual/estruturada:
 
 ## 🔭 Visão de Longo Prazo
 
-```text
-Núcleo de orquestração de agentes (planejamento, RAG, memória, ferramentas)
-            ↓
-Memória e conhecimento sobre bancos reais (MongoDB · pgvector · Neo4j) + GraphRAG
-            ↓
-Avaliação e observabilidade mensuráveis e reproduzíveis (RAGAS · DeepEval · Langfuse)
-            ↓
-Execução distribuída, colaboração multiusuário e monitoramento avançado
+```mermaid
+flowchart TB
+    n0["Núcleo de orquestração<br/>de agentes"]
+    n1["Memória e conhecimento<br/>em bancos reais + GraphRAG"]
+    n2["Avaliação e observabilidade<br/>reproduzíveis"]
+    n3["Execução distribuída<br/>e multiusuário"]
+    n0 --> n1
+    n1 --> n2
+    n2 --> n3
 ```
+
+| Etapa | Detalhe |
+|---|---|
+| Núcleo | Orquestração de agentes (planejamento, RAG, memória, ferramentas) |
+| Memória | Memória e conhecimento sobre bancos reais (MongoDB · pgvector · Neo4j) + GraphRAG |
+| Avaliação | Avaliação e observabilidade mensuráveis e reproduzíveis (RAGAS · DeepEval · Langfuse) |
+| Escala | Execução distribuída, colaboração multiusuário e monitoramento avançado |
 
 ## 🗺️ Roadmap
 
