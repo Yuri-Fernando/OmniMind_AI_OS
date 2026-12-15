@@ -110,64 +110,34 @@ Goal → Plan → Execute → Learn → Improve → Final Answer
 
 ## 🏗️ Arquitetura
 
-```text
-                              USER
-                                │
-                                ▼
-                       Interaction Layer
-             ┌─────────────────────────────────┐
-             │ API │ Notebook │ Voice │ CLI    │
-             └────────────────┬────────────────┘
-                              │
-                              ▼
-                      Goal Management Layer
-             ┌─────────────────────────────────┐
-             │ Goal Manager                     │
-             │ Autonomous Planner                │
-             │ Task Decomposer                   │
-             └────────────────┬────────────────┘
-                              │
-                              ▼
-                    Multi-Agent Coordination
-             ┌─────────────────────────────────┐
-             │ Agent Router                      │
-             │ Agent Registry                    │
-             │ Communication Protocol            │
-             └────────────────┬────────────────┘
-                              │
-                              ▼
-                      Agent Execution
-             ┌─────────────────────────────────┐
-             │ RAG Agent                         │
-             │ Tool Agent                        │
-             │ Executor Agent                    │
-             └────────────────┬────────────────┘
-                              │
-                              ▼
-                    Reasoning / Reflection
-                              │
-                              ▼
-                    Self-Improvement Engine
-                              │
-                              ▼
-                        Memory System
-                 ┌────────────┼────────────┐
-                 ▼            ▼            ▼
-            Short-Term     Vector      Long-Term
-              Memory       Memory         Memory
-          (local / V2: MongoDB · pgvector · Neo4j)
-                              │
-                              ▼
-                         World Model
-                              │
-                              ▼
-                      Evaluation Layer
-                (RAGAS · DeepEval sobre golden-set real)
-                              │
-                              ▼
-                    Observability Layer
-              (Langfuse ou fallback local JSONL)
+```mermaid
+flowchart TB
+    U(["Usuário"]) --> IL
+    subgraph IL["Interaction Layer"]
+        direction LR
+        API["API"] ~~~ NB["Notebook"] ~~~ VO["Voice"] ~~~ CLI["CLI"]
+    end
+    subgraph GM["Goal Management"]
+        GMg["Goal Manager"] --> AP["Autonomous Planner"] --> TD["Task Decomposer"]
+    end
+    subgraph MA["Multi-Agent Coordination"]
+        AR["Agent Router"] --- REG["Agent Registry"] --- CP["Communication Protocol"]
+    end
+    subgraph EX["Agent Execution"]
+        direction LR
+        RAG["RAG Agent"] ~~~ TOOL["Tool Agent"] ~~~ EXE["Executor Agent"]
+    end
+    subgraph MEM["Memory System"]
+        direction LR
+        ST["Short-Term"] ~~~ VM["Vector"] ~~~ LT["Long-Term"]
+    end
+    IL --> GM --> MA --> EX
+    EX --> RR["Reasoning / Reflection"] --> SI["Self-Improvement Engine"] --> MEM
+    MEM --> WM["World Model"] --> EV["Evaluation<br/>RAGAS · DeepEval (golden-set real)"]
+    EV --> OB["Observability<br/>Langfuse ou JSONL local"]
 ```
+
+> Memória V2: MongoDB · pgvector · Neo4j, atrás da mesma interface da V1.
 
 | Módulo | Função | Teste |
 |---|---|---|
@@ -183,13 +153,12 @@ Goal → Plan → Execute → Learn → Improve → Final Answer
 
 ### Ciclo de execução do agente
 
-```text
-User Request → Goal Manager → Autonomous Planner → Task Decomposer → Multi-Agent Router
-   ├── RAG Agent
-   ├── Tool Agent
-   └── Executor Agent
-→ Reasoning Engine → Reflection Agent → Self-Improvement → Memory Update
-→ Evaluation Pipeline → Observability → Final Answer
+```mermaid
+flowchart LR
+    A["Pedido"] --> B["Goal Manager"] --> C["Planner"] --> D["Task Decomposer"] --> E{"Router"}
+    E --> R1["RAG Agent"] & R2["Tool Agent"] & R3["Executor Agent"]
+    R1 & R2 & R3 --> F["Reasoning + Reflection"] --> G["Self-Improvement"] --> H["Memory Update"]
+    H --> I["Evaluation"] --> J["Observability"] --> K(["Resposta final"])
 ```
 
 ### Pipeline de avaliação real (`python -m evaluation.run_all`)
@@ -594,24 +563,23 @@ OmniMind_AI_OS/
 ├── planning/            # goal_manager, autonomous_planner, task_decomposer
 ├── reasoning/           # reasoning_engine, chain_of_thought, tree_of_thoughts
 ├── reflection/          # self_reflection_agent, answer_critic
-├── memory/              # short/vector/long-term V1 + *_v2.py (Mongo/pgvector/Neo4j)
+├── memory/              # short/vector/long-term V1 + backends V2
 ├── rag/                 # rag_pipeline, chunking, embeddings, graph_rag.py, tests/
 ├── knowledge_graph/     # entity_extractor, graph_builder, graph_retriever
-├── tools/                # tool_registry, web_search, code_executor, etc.
-├── skills/               # skill_registry, skill_loader, skill_learning
-├── evaluation/           # golden_dataset, ragas_eval, deepeval_tests, run_all.py, harness.py, tool_call_accuracy.py,
-│                         # llm_judge.py, human_eval.py, agent_golden.py, tests/, reports/
-├── learning/             # feedback_loop, experience_buffer
-├── arena/                # arena_runner, agent_arena, leaderboard
-├── safety/               # prompt_injection_guard, content_filter, policy_engine
-├── observability/        # langfuse_tracing, agent_tracing (v1.2), telemetry, traces/traces.jsonl
-├── model_adaptation/     # LoRA/QLoRA/completo: datasets/, training/, inference/, evaluation/, results/ (v1.2)
-├── software_factory/     # SDD: orchestrator, gates, roles, llm/, samples/, tests/ (v1.1)
-├── voice/                # speech_to_text, text_to_speech
-├── api/                  # server, routes
-├── infra/                # config, env_config, dockerfile
-├── docs/adr/             # ADR 0001-0003 (software factory, gates, adaptação de modelo)
-├── docker-compose.langfuse.yml, langfuse.env.example   # stack Langfuse self-host (nunca executada)
+├── tools/               # tool_registry, web_search, code_executor
+├── skills/              # skill_registry, skill_loader, skill_learning
+├── evaluation/          # golden-set, RAGAS/DeepEval, run_all, harness, judge, tests
+├── learning/            # feedback_loop, experience_buffer
+├── arena/               # arena_runner, agent_arena, leaderboard
+├── safety/              # prompt_injection_guard, content_filter, policy
+├── observability/       # tracing Langfuse + fallback JSONL (traces/)
+├── model_adaptation/    # LoRA/QLoRA: datasets, training, inference, results
+├── software_factory/    # SDD: orchestrator, gates G0–G7, roles, tests
+├── voice/               # speech_to_text, text_to_speech
+├── api/                 # server, routes
+├── infra/               # config, env_config, dockerfile
+├── docs/adr/            # ADR 0001–0003
+├── docker-compose.langfuse.yml   # Langfuse self-host (não executado)
 ├── notebooks/, docs/
 ├── architecture_readme.md, estrutura.md
 ├── requirements.txt, requirements_v2.txt
