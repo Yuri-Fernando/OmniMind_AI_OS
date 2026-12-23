@@ -86,3 +86,5 @@ build/
 model_adaptation/**/*.safetensors
 model_adaptation/**/*.bin
 model_adaptation/**/*.pt
+
+.claude/
