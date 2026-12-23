@@ -111,14 +111,18 @@ Goal → Plan → Execute → Learn → Improve → Final Answer
 ## 🏗️ Arquitetura
 
 ```mermaid
-flowchart LR
-    U(["Usuário<br/>API · CLI · voz"]) --> GM["Goals<br/>planner · decomposer"]
-    GM --> MA["Coordenação<br/>router · registry"]
-    MA --> EX["Agentes<br/>RAG · tools · executor"]
-    EX --> RR["Reflexão<br/>auto-melhoria"]
-    RR --> MEM["Memória<br/>curta · vetorial · longa"]
-    MEM --> EV["Avaliação<br/>RAGAS · DeepEval"]
-    EV --> OB["Observabilidade<br/>Langfuse · JSONL"]
+flowchart TB
+    subgraph R1[" "]
+        direction LR
+        U(["Usuário<br/>API · CLI · voz"]) --> GM["Goals<br/>planner · decomposer"] --> MA["Coordenação<br/>router · registry"] --> EX["Agentes<br/>RAG · tools · executor"]
+    end
+    subgraph R2[" "]
+        direction LR
+        RR["Reflexão<br/>auto-melhoria"] --> MEM["Memória<br/>curta · vetorial · longa"] --> EV["Avaliação<br/>RAGAS · DeepEval"] --> OB["Observabilidade<br/>Langfuse · JSONL"]
+    end
+    R1 --> R2
+    style R1 fill:none,stroke:none
+    style R2 fill:none,stroke:none
 ```
 
 > Memória V2: MongoDB · pgvector · Neo4j, atrás da mesma interface da V1.
@@ -138,11 +142,24 @@ flowchart LR
 ### Ciclo de execução do agente
 
 ```mermaid
-flowchart LR
-    A["Pedido"] --> B["Goal Manager"] --> C["Planner"] --> D["Task Decomposer"] --> E{"Router"}
-    E --> R1["RAG Agent"] & R2["Tool Agent"] & R3["Executor Agent"]
-    R1 & R2 & R3 --> F["Reasoning + Reflection"] --> G["Self-Improvement"] --> H["Memory Update"]
-    H --> I["Evaluation"] --> J["Observability"] --> K(["Resposta final"])
+flowchart TB
+    subgraph R1["Planejamento"]
+        direction LR
+        A["Pedido"] --> B["Goal Manager"] --> C["Planner"] --> D["Task Decomposer"]
+    end
+    subgraph R2["Router"]
+        direction LR
+        r1["RAG Agent"] ~~~ r2["Tool Agent"] ~~~ r3["Executor Agent"]
+    end
+    subgraph R3["Reflexão"]
+        direction LR
+        F["Reasoning + Reflection"] --> G["Self-Improvement"] --> H["Memory Update"]
+    end
+    subgraph R4["Fechamento"]
+        direction LR
+        I["Evaluation"] --> J["Observability"] --> K(["Resposta final"])
+    end
+    R1 --> R2 --> R3 --> R4
 ```
 
 ### Pipeline de avaliação real (`python -m evaluation.run_all`)
@@ -534,27 +551,27 @@ asyncio.run(main())
 
 ```text
 OmniMind_AI_OS/
-├── core/                   # runtime, grafo de orquestração, router, config
-├── agents/ · agents_local/ # main, executor, rag, tool, planner, reflection
-├── collaboration/          # registro, protocolo e roteador multiagente
-├── planning/               # goal_manager, autonomous_planner, task_decomposer
-├── reasoning/ · reflection/  # chain/tree of thoughts · autocrítica
-├── cognition/ · simulation/  # world model, belief state, cenários
-├── memory/ · vector_db/    # memória curta, vetorial e longa + backends V2
-├── rag/                    # pipeline, chunking, embeddings, graph RAG, tests/
-├── knowledge/ · knowledge_graph/  # base documental e grafo de entidades
-├── tools/ · builtin/ · skills/  # registro de ferramentas e skills
-├── evaluation/             # golden-set, RAGAS/DeepEval, harness, judge, tests/
-├── learning/ · self_improvement/  # feedback, experiência, análise de falhas
-├── arena/                  # disputa entre agentes e leaderboard
-├── safety/ · guardrails/   # prompt injection, filtro de conteúdo, política
-├── observability/          # Langfuse + fallback JSONL (traces/)
-├── model_adaptation/       # LoRA/QLoRA: datasets, training, inference, results
-├── software_factory/       # SDD: orquestrador, gates G0–G7, papéis, tests
+├── core/                              # runtime, grafo de orquestração, router, config
+├── agents/ · agents_local/            # main, executor, rag, tool, planner, reflection
+├── collaboration/                     # registro, protocolo e roteador multiagente
+├── planning/                          # goal_manager, autonomous_planner, task_decomposer
+├── reasoning/ · reflection/           # chain/tree of thoughts · autocrítica
+├── cognition/ · simulation/           # world model, belief state, cenários
+├── memory/ · vector_db/               # memória curta, vetorial e longa + backends V2
+├── rag/                               # pipeline, chunking, embeddings, graph RAG, tests/
+├── knowledge/ · knowledge_graph/      # base documental e grafo de entidades
+├── tools/ · builtin/ · skills/        # registro de ferramentas e skills
+├── evaluation/                        # golden-set, RAGAS/DeepEval, harness, judge, tests/
+├── learning/ · self_improvement/      # feedback, experiência, análise de falhas
+├── arena/                             # disputa entre agentes e leaderboard
+├── safety/ · guardrails/              # prompt injection, filtro de conteúdo, política
+├── observability/                     # Langfuse + fallback JSONL (traces/)
+├── model_adaptation/                  # LoRA/QLoRA: datasets, training, inference, results
+├── software_factory/                  # SDD: orquestrador, gates G0–G7, papéis, tests
 ├── voice/ · ingestion/ · processing/  # fala, vídeo e transcrição
-├── api/ · infra/           # servidor e rotas · config e Dockerfile
-├── notebooks/ · docs/      # 6 notebooks · ADR 0001–0003
-├── log/ · input/ · data/   # diário do projeto e amostras de áudio/vídeo
+├── api/ · infra/                      # servidor e rotas · config e Dockerfile
+├── notebooks/ · docs/                 # 6 notebooks · ADR 0001–0003
+├── log/ · input/ · data/              # diário do projeto e amostras de áudio/vídeo
 └── requirements*.txt · docker-compose.langfuse.yml · CHANGELOG.md · WORKLOG.md · LICENSE
 ```
 
