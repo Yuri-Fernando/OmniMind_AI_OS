@@ -166,25 +166,17 @@ flowchart LR
 
 ```mermaid
 flowchart TB
-    n0["brief + golden tests<br/>repo@SHA"]
-    n1["ASSESSOR<br/>+ scanner de injection"]
-    n2["SPECIFIER<br/>R-### · Given/When/Then"]
-    n3["ARCHITECT"]
-    n4["PLANNER (DAG)"]
-    n5["IMPLEMENTER<br/>worktree por tarefa"]
-    n6["RUNNER externo<br/>pytest + JUnit"]
-    n7["REVIEWER independente<br/>+ traceability.csv"]
-    n8["PR_READY<br/>PR simulado, sem merge"]
-    n9["G7 humano"]
-    n0 -->|"G0 input"| n1
-    n1 -->|"G1 decisões humanas"| n2
-    n2 -->|"G2"| n3
-    n3 --> n4
-    n4 -->|"G3"| n5
-    n5 -->|"G4"| n6
-    n6 -->|"G5"| n7
-    n7 -->|"G6"| n8
-    n8 --> n9
+    subgraph R1[" "]
+        direction LR
+        n0["brief + golden tests<br/>repo@SHA"] -->|"G0 input"| n1["ASSESSOR<br/>+ scanner de injection"] -->|"G1 decisões humanas"| n2["SPECIFIER<br/>R-### · Given/When/Then"] -->|"G2"| n3["ARCHITECT"] --> n4["PLANNER (DAG)"]
+    end
+    subgraph R2[" "]
+        direction LR
+        n5["IMPLEMENTER<br/>worktree por tarefa"] -->|"G4"| n6["RUNNER externo<br/>pytest + JUnit"] -->|"G5"| n7["REVIEWER independente<br/>+ traceability.csv"] -->|"G6"| n8["PR_READY<br/>PR simulado, sem merge"] --> n9["G7 humano"]
+    end
+    R1 -->|"G3"| R2
+    style R1 fill:none,stroke:none
+    style R2 fill:none,stroke:none
 ```
 
 | Gate | Detalhe |
@@ -542,34 +534,31 @@ asyncio.run(main())
 
 ```text
 OmniMind_AI_OS/
-├── agents/              # main, executor, rag, tool, planner, reflection
-├── core/                # agent_runtime, orchestration_graph, router, config
-├── planning/            # goal_manager, autonomous_planner, task_decomposer
-├── reasoning/           # reasoning_engine, chain_of_thought, tree_of_thoughts
-├── reflection/          # self_reflection_agent, answer_critic
-├── memory/              # short/vector/long-term V1 + backends V2
-├── rag/                 # rag_pipeline, chunking, embeddings, graph_rag.py, tests/
-├── knowledge_graph/     # entity_extractor, graph_builder, graph_retriever
-├── tools/               # tool_registry, web_search, code_executor
-├── skills/              # skill_registry, skill_loader, skill_learning
-├── evaluation/          # golden-set, RAGAS/DeepEval, run_all, harness, judge, tests
-├── learning/            # feedback_loop, experience_buffer
-├── arena/               # arena_runner, agent_arena, leaderboard
-├── safety/              # prompt_injection_guard, content_filter, policy
-├── observability/       # tracing Langfuse + fallback JSONL (traces/)
-├── model_adaptation/    # LoRA/QLoRA: datasets, training, inference, results
-├── software_factory/    # SDD: orchestrator, gates G0–G7, roles, tests
-├── voice/               # speech_to_text, text_to_speech
-├── api/                 # server, routes
-├── infra/               # config, env_config, dockerfile
-├── docs/adr/            # ADR 0001–0003
-├── docker-compose.langfuse.yml   # Langfuse self-host (não executado)
-├── notebooks/, docs/
-├── architecture_readme.md, estrutura.md
-├── requirements.txt, requirements_v2.txt
-├── .env.example
-└── README.md
+├── core/                   # runtime, grafo de orquestração, router, config
+├── agents/ · agents_local/ # main, executor, rag, tool, planner, reflection
+├── collaboration/          # registro, protocolo e roteador multiagente
+├── planning/               # goal_manager, autonomous_planner, task_decomposer
+├── reasoning/ · reflection/  # chain/tree of thoughts · autocrítica
+├── cognition/ · simulation/  # world model, belief state, cenários
+├── memory/ · vector_db/    # memória curta, vetorial e longa + backends V2
+├── rag/                    # pipeline, chunking, embeddings, graph RAG, tests/
+├── knowledge/ · knowledge_graph/  # base documental e grafo de entidades
+├── tools/ · builtin/ · skills/  # registro de ferramentas e skills
+├── evaluation/             # golden-set, RAGAS/DeepEval, harness, judge, tests/
+├── learning/ · self_improvement/  # feedback, experiência, análise de falhas
+├── arena/                  # disputa entre agentes e leaderboard
+├── safety/ · guardrails/   # prompt injection, filtro de conteúdo, política
+├── observability/          # Langfuse + fallback JSONL (traces/)
+├── model_adaptation/       # LoRA/QLoRA: datasets, training, inference, results
+├── software_factory/       # SDD: orquestrador, gates G0–G7, papéis, tests
+├── voice/ · ingestion/ · processing/  # fala, vídeo e transcrição
+├── api/ · infra/           # servidor e rotas · config e Dockerfile
+├── notebooks/ · docs/      # 6 notebooks · ADR 0001–0003
+├── log/ · input/ · data/   # diário do projeto e amostras de áudio/vídeo
+└── requirements*.txt · docker-compose.langfuse.yml · CHANGELOG.md · WORKLOG.md · LICENSE
 ```
+
+Não versionado (ver [`.gitignore`](.gitignore)): `.env`, `credentials.json`, `secrets/`, bancos locais (`*.db`), logs, caches Python e ambientes virtuais.
 
 ## 📚 Documentação
 
